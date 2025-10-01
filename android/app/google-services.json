@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "932147555255",
+    "project_id": "loginsencilloflutter",
+    "storage_bucket": "loginsencilloflutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:932147555255:android:df2a2cc2988aa6e6ea9632",
+        "android_client_info": {
+          "package_name": "com.example.login_sencillo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWGEEl9oV5y9YHynKOv6nnlv76IHY8zIM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
