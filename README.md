@@ -957,3 +957,96 @@ ConfettiWidget(
 - Colores consistentes con tema de la app
 - Activación automática en eventos importantes
 - Opción de repetir manualmente para diversión
+
+## 🔐 Gestión de Variables de Entorno
+
+### Estructura de Archivos de Configuración
+
+Este proyecto utiliza una **estructura segura** para el manejo de credenciales y configuraciones:
+
+#### 📁 Archivos de Entorno
+
+```
+📂 proyecto/
+├── .env.example          ✅ SE SUBE A GIT (plantilla pública)
+├── .env                 ❌ NO SE SUBE (credenciales reales)
+├── .env.local           ❌ NO SE SUBE (configuración local)
+├── .env.production      ❌ NO SE SUBE (configuración de producción)
+└── .gitignore           ✅ SE SUBE A GIT (protege archivos .env)
+```
+
+#### 📄 `.env.example` (Plantilla Pública)
+
+```bash
+# Example environment variables for development
+# Copy to .env and fill with your actual values
+
+# GitHub OAuth (for Firebase Console only - NOT for code)
+GITHUB_CLIENT_ID=your_github_client_id_here
+GITHUB_CLIENT_SECRET=your_github_client_secret_here
+
+# Google Web Client ID (for HTML meta tag)
+GOOGLE_WEB_CLIENT_ID=your_google_web_client_id_here
+
+# Note: Firebase API keys can be public in mobile apps
+# They are already in firebase_options.dart and that's OK
+```
+
+#### 📄 `.env` (Credenciales Reales - NO SUBIR)
+
+```bash
+# Local environment variables - DO NOT COMMIT TO VERSION CONTROL
+# This file contains real credentials and should be kept private
+
+# GitHub OAuth (for Firebase Console only - NOT for code)
+GITHUB_CLIENT_ID=abc123def456...
+GITHUB_CLIENT_SECRET=xyz789uvw012...
+
+# Google Web Client ID (for HTML meta tag)
+GOOGLE_WEB_CLIENT_ID=932147555255-pkdb62prd7f7ejb4sfkmompgia7sn8r2.apps.googleusercontent.com
+```
+
+### 🛡️ Protección en .gitignore
+
+```bash
+# Environment variables
+.env
+.env.local
+.env.production
+```
+
+### 📋 Proceso de Configuración para Nuevos Desarrolladores
+
+1. **Clonar el repositorio**
+2. **Copiar plantilla**: `cp .env.example .env`
+3. **Completar credenciales** en `.env` con valores reales
+4. **Nunca commitear** el archivo `.env`
+
+### 🔍 Diferencia con Firebase API Keys
+
+**❓ ¿Por qué las Firebase API Keys están en `firebase_options.dart` pero otras credenciales en `.env`?**
+
+| Tipo de Credencial | Ubicación | Público | Razón |
+|-------------------|-----------|---------|--------|
+| **Firebase API Keys** | `firebase_options.dart` | ✅ Sí | Son **públicas por diseño** en apps móviles |
+| **OAuth Client Secrets** | `.env` (local) | ❌ No | Son **secretas** y solo para backend |
+| **Web Client IDs** | `.env` → `index.html` | ⚠️ Semi | Visibles en frontend, pero menos sensibles |
+
+### 🔐 Buenas Prácticas de Seguridad
+
+1. **Nunca hardcodear** credenciales en el código
+2. **Usar `.env.example`** como documentación
+3. **Verificar .gitignore** antes de commits
+4. **Rotar credenciales** si se exponen accidentalmente
+5. **Usar variables de entorno** en producción
+6. **Documentar** qué credenciales necesita cada entorno
+
+### ⚠️ Qué Hacer Si Se Exponen Credenciales
+
+1. **Revocar inmediatamente** las credenciales comprometidas
+2. **Generar nuevas** credenciales en los servicios (GitHub, Google)
+3. **Limpiar historial** de Git si es necesario: `git filter-branch`
+4. **Notificar al equipo** sobre el incidente
+5. **Revisar logs** de acceso en los servicios afectados
+
+```
