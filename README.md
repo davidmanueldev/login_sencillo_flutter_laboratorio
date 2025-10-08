@@ -6,6 +6,8 @@ Una aplicación Flutter completa para autenticación de usuarios utilizando Fire
 
 - **Registro de usuario**: Sistema completo de creación de cuentas con validación
 - **Inicio de sesión**: Autenticación segura con Firebase Authentication
+- **Autenticación con Google**: Login y registro con cuenta de Google
+- **Autenticación con GitHub**: Login y registro con cuenta de GitHub
 - **Pantalla de bienvenida personalizada**: Interfaz de usuario con animaciones y efectos visuales
 - **Manejo de sesión persistente**: Los usuarios permanecen conectados entre sesiones
 - **Cierre de sesión seguro**: Logout completo con confirmación
@@ -29,6 +31,7 @@ Una aplicación Flutter completa para autenticación de usuarios utilizando Fire
 ```dart
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
   
   // Observador de estado de autenticación
   Stream<User?> get authStateChanges => _auth.authStateChanges();
@@ -36,8 +39,14 @@ class AuthService {
   // Registro de usuarios
   Future<UserCredential?> registerWithEmailAndPassword(String email, String password)
   
-  // Inicio de sesión
+  // Inicio de sesión con email
   Future<UserCredential?> signInWithEmailAndPassword(String email, String password)
+  
+  // Inicio de sesión con Google
+  Future<UserCredential?> signInWithGoogle()
+  
+  // Inicio de sesión con GitHub
+  Future<UserCredential?> signInWithGitHub()
   
   // Cerrar sesión
   Future<void> signOut()
@@ -46,10 +55,12 @@ class AuthService {
 
 **Funcionalidades del servicio:**
 - Registro de nuevos usuarios con validación
-- Autenticación de usuarios existentes
+- Autenticación de usuarios existentes con email/contraseña
+- Autenticación con Google Sign-In
+- Autenticación con GitHub
 - Manejo centralizado de errores de Firebase
 - Observación de cambios en el estado de autenticación
-- Cerrar sesión de forma segura
+- Cerrar sesión de forma segura (incluyendo Google Sign-Out)
 
 #### 2. Wrapper de Autenticación (`lib/main.dart`)
 
@@ -116,6 +127,8 @@ class AuthWrapper extends StatelessWidget {
    - Busca "Correo electrónico/contraseña" o "Email/Password"
    - Haz clic en el proveedor
    - Activa la primera opción "Habilitar"
+   - **Habilita Google**: Activa Google Sign-In y configura email de soporte
+   - **Habilita GitHub**: Activa GitHub y configura Client ID/Secret (ver configuración detallada abajo)
    - Guarda los cambios
 
 ### Paso 2: Configuración Automática (Recomendado)
@@ -161,6 +174,38 @@ flutterfire configure
    - Busca "Email/Password"
    - Haz clic para habilitarlo
    - Activa "Enable" (primera opción)
+   - Guarda los cambios
+
+### Paso 3.1: Configurar Google Sign-In
+
+1. **En Firebase Console**
+   - Ve a Authentication > Sign-in method
+   - Busca "Google" y haz clic en él
+   - Activa "Enable"
+   - Configura el email de soporte del proyecto
+   - Guarda los cambios
+
+2. **Para Android (Opcional)**
+   - Descarga el archivo `google-services.json` actualizado
+   - Reemplaza el archivo en `android/app/google-services.json`
+
+### Paso 3.2: Configurar GitHub Authentication
+
+1. **Crear OAuth App en GitHub**
+   - Ve a [GitHub Settings > Developer settings > OAuth Apps](https://github.com/settings/developers)
+   - Haz clic en "New OAuth App"
+   - Llena los campos:
+     - **Application name**: Tu nombre de app
+     - **Homepage URL**: `https://tu-proyecto.firebaseapp.com`
+     - **Authorization callback URL**: `https://tu-proyecto.firebaseapp.com/__/auth/handler`
+   - Haz clic en "Register application"
+   - Copia el **Client ID** y genera un **Client Secret**
+
+2. **Configurar en Firebase Console**
+   - Ve a Authentication > Sign-in method
+   - Busca "GitHub" y haz clic en él
+   - Activa "Enable"
+   - Pega el **Client ID** y **Client Secret** de GitHub
    - Guarda los cambios
 
 3. **Configuraciones Opcionales**
@@ -251,7 +296,35 @@ Future<void> _signIn() async {
 }
 ```
 
-### 3. Manejo de Estado de Sesión
+### 3. Inicio de Sesión con Google
+
+```dart
+// En login_screen.dart
+Future<void> _signInWithGoogle() async {
+  try {
+    await _authService.signInWithGoogle();
+    // Usuario autenticado exitosamente con Google
+  } catch (e) {
+    // Mostrar error al usuario
+  }
+}
+```
+
+### 4. Inicio de Sesión con GitHub
+
+```dart
+// En login_screen.dart
+Future<void> _signInWithGitHub() async {
+  try {
+    await _authService.signInWithGitHub();
+    // Usuario autenticado exitosamente con GitHub
+  } catch (e) {
+    // Mostrar error al usuario
+  }
+}
+```
+
+### 5. Manejo de Estado de Sesión
 
 ```dart
 // En main.dart - AuthWrapper
@@ -267,13 +340,14 @@ StreamBuilder<User?>(
 )
 ```
 
-### 4. Cerrar Sesión
+### 6. Cerrar Sesión
 
 ```dart
 // En home_screen.dart
 Future<void> _signOut() async {
   await _authService.signOut();
   // Automáticamente redirige a LoginScreen via StreamBuilder
+  // También cierra sesión de Google si el usuario se autenticó con Google
 }
 ```
 
@@ -475,6 +549,8 @@ dependencies:
   firebase_auth: ^5.3.1      # Autenticación de Firebase
   confetti: ^0.7.0           # Efectos de confetti
   google_fonts: ^6.2.1       # Fuentes de Google (Inter)
+  google_sign_in: ^6.2.1     # Autenticación con Google
+  font_awesome_flutter: ^10.7.0  # Iconos de Font Awesome
 ```
 
 ### Propósito de Cada Dependencia
@@ -483,6 +559,8 @@ dependencies:
 - **firebase_auth**: Servicios completos de autenticación
 - **confetti**: Animaciones visuales para mejorar UX
 - **google_fonts**: Tipografía profesional (Inter)
+- **google_sign_in**: Integración completa con Google Sign-In
+- **font_awesome_flutter**: Iconos profesionales para providers sociales
 
 ## Pruebas y Verificación
 

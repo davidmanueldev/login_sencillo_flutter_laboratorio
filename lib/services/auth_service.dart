@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:google_sign_in/google_sign_in.dart'; // Temporalmente deshabilitado
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  // final GoogleSignIn? _googleSignIn = GoogleSignIn(); // Temporalmente deshabilitado
 
   // Stream para observar cambios en el estado de autenticación
   Stream<User?> get authStateChanges => _auth.authStateChanges();
@@ -41,9 +43,34 @@ class AuthService {
     }
   }
 
+  // Iniciar sesión con Google (temporalmente deshabilitado)
+  Future<UserCredential?> signInWithGoogle() async {
+    throw 'Google Sign-In temporalmente deshabilitado. Configure primero GitHub Auth.';
+  }
+
+  // Iniciar sesión con GitHub
+  Future<UserCredential?> signInWithGitHub() async {
+    try {
+      GithubAuthProvider githubProvider = GithubAuthProvider();
+      
+      // Configurar scopes opcionales
+      githubProvider.addScope('read:user');
+      githubProvider.addScope('user:email');
+      
+      // Para web, usar signInWithPopup en lugar de signInWithProvider
+      UserCredential result = await _auth.signInWithPopup(githubProvider);
+      return result;
+    } on FirebaseAuthException catch (e) {
+      throw _handleAuthException(e);
+    } catch (e) {
+      throw 'Error al iniciar sesión con GitHub: ${e.toString()}';
+    }
+  }
+
   // Cerrar sesión
   Future<void> signOut() async {
     await _auth.signOut();
+    // Google Sign-In temporalmente deshabilitado
   }
 
   // Manejo de excepciones de Firebase Auth
@@ -63,6 +90,26 @@ class AuthService {
         return 'Esta cuenta ha sido deshabilitada.';
       case 'too-many-requests':
         return 'Demasiados intentos fallidos. Intenta de nuevo más tarde.';
+      case 'account-exists-with-different-credential':
+        return 'Ya existe una cuenta con el mismo email pero con un proveedor diferente.';
+      case 'invalid-credential':
+        return 'Las credenciales proporcionadas no son válidas.';
+      case 'operation-not-allowed':
+        return 'Este método de inicio de sesión no está habilitado.';
+      case 'user-mismatch':
+        return 'Las credenciales no coinciden con el usuario previamente autenticado.';
+      case 'requires-recent-login':
+        return 'Esta operación requiere una autenticación reciente.';
+      case 'quota-exceeded':
+        return 'Se ha excedido la cuota del proyecto.';
+      case 'app-deleted':
+        return 'Esta instancia de FirebaseApp ha sido eliminada.';
+      case 'invalid-api-key':
+        return 'La clave API proporcionada no es válida.';
+      case 'network-request-failed':
+        return 'Error de red. Verifica tu conexión a internet.';
+      case 'internal-error':
+        return 'Error interno del servidor. Intenta de nuevo más tarde.';
       default:
         return 'Ha ocurrido un error: ${e.message}';
     }
