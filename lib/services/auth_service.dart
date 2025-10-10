@@ -1,9 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:google_sign_in/google_sign_in.dart'; // Temporalmente deshabilitado
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  // final GoogleSignIn? _googleSignIn = GoogleSignIn(); // Temporalmente deshabilitado
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
 
   // Stream para observar cambios en el estado de autenticación
   Stream<User?> get authStateChanges => _auth.authStateChanges();
@@ -43,9 +44,45 @@ class AuthService {
     }
   }
 
-  // Iniciar sesión con Google (temporalmente deshabilitado)
+  // Iniciar sesión con Google
   Future<UserCredential?> signInWithGoogle() async {
-    throw 'Google Sign-In temporalmente deshabilitado. Configure primero GitHub Auth.';
+    try {
+      // Para web, usar signInWithPopup directamente
+      if (kIsWeb) {
+        GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        
+        // Configurar scopes opcionales
+        googleProvider.addScope('email');
+        googleProvider.addScope('profile');
+        
+        // Usar signInWithPopup para web
+        UserCredential result = await _auth.signInWithPopup(googleProvider);
+        return result;
+      } else {
+        // Para móvil, usar el flujo tradicional con GoogleSignIn
+        final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+        
+        if (googleUser == null) {
+          // El usuario canceló el inicio de sesión
+          return null;
+        }
+
+        // Obtener los detalles de autenticación de la solicitud
+        final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+
+        // Crear una credencial nueva
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+
+        // Una vez iniciado sesión, devolver el UserCredential
+        UserCredential result = await _auth.signInWithCredential(credential);
+        return result;
+      }
+    } catch (e) {
+      throw 'Error al iniciar sesión con Google: ${e.toString()}';
+    }
   }
 
   // Iniciar sesión con GitHub
@@ -57,9 +94,15 @@ class AuthService {
       githubProvider.addScope('read:user');
       githubProvider.addScope('user:email');
       
-      // Para web, usar signInWithPopup en lugar de signInWithProvider
-      UserCredential result = await _auth.signInWithPopup(githubProvider);
-      return result;
+      if (kIsWeb) {
+        // Para web, usar signInWithPopup
+        UserCredential result = await _auth.signInWithPopup(githubProvider);
+        return result;
+      } else {
+        // Para móvil, usar signInWithProvider
+        UserCredential result = await _auth.signInWithProvider(githubProvider);
+        return result;
+      }
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
     } catch (e) {
@@ -69,8 +112,16 @@ class AuthService {
 
   // Cerrar sesión
   Future<void> signOut() async {
-    await _auth.signOut();
-    // Google Sign-In temporalmente deshabilitado
+    if (kIsWeb) {
+      // En web, solo cerrar sesión de Firebase
+      await _auth.signOut();
+    } else {
+      // En móvil, cerrar sesión de ambos servicios
+      await Future.wait([
+        _auth.signOut(),
+        _googleSignIn.signOut(), // Solo en móvil
+      ]);
+    }
   }
 
   // Manejo de excepciones de Firebase Auth

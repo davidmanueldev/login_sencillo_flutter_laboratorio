@@ -118,7 +118,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         foregroundColor: const Color(0xFF32CD32),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Form(
             key: _formKey,
