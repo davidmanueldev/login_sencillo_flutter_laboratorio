@@ -1,6 +1,14 @@
+<style>
+body {
+  font-family: 'JetBrains Mono', 'JetBrainsMono Nerd Font Mono', monospace !important;
+}
+</style>
+
 # Autenticador Sencillo
 
 Una aplicación Flutter completa para autenticación de usuarios utilizando Firebase Authentication. Este proyecto implementa un sistema de autenticación robusto con registro, inicio de sesión, manejo de sesiones y interfaz de usuario intuitiva.
+
+## Enlace al Repositorio: [Repositorio de GiHub acá🐈‍⬛](https://github.com/davidmanueldev/login_sencillo_flutter_laboratorio)
 
 ## Características Principales
 
@@ -21,6 +29,80 @@ Una aplicación Flutter completa para autenticación de usuarios utilizando Fire
 - **Color de acento**: Verde oscuro (#32CD32)
 - **Fuente**: Inter (Google Fonts)
 - **Diseño**: Material Design 3 con interfaz limpia y moderna
+
+## Capturas de pantalla
+
+<style>
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 350px);
+    gap: 20px;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  .gallery-grid figure { 
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  .gallery-grid img {
+    width: 100%;
+    height: 280px;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
+    background: white;
+    border: 1px solid #e0e0e0;
+  }
+  .gallery-grid figcaption {
+    text-align: center;
+    font-size: 1rem;
+    color: #333;
+    margin-top: 12px;
+    font-weight: 600;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+<div class="gallery-grid">
+  <figure>
+    <img src="assets/screenshots/inicio.jpg" alt="Pantalla de inicio de sesión" loading="lazy" />
+    <figcaption>Inicio de sesión</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/screenshots/registro.jpg" alt="Pantalla de registro de usuario" loading="lazy" />
+    <figcaption>Registro</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/screenshots/google_login.jpg" alt="Autenticación con Google" loading="lazy" />
+    <figcaption>Login con Google</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/screenshots/image copy.png" alt="Autenticación con GitHub" loading="lazy" />
+    <figcaption>Login con GitHub</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/screenshots/inicio.jpg" alt="Pantalla de bienvenida" loading="lazy" />
+    <figcaption>Pantalla de bienvenida</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/screenshots/manejo_errores.jpg" alt="Confirmación de cierre de sesión" loading="lazy" />
+    <figcaption>Manejo de Errores si hay problemas</figcaption>
+  </figure>
+</div>
+
+## Usuarios y sus Proveedores
+
+![alt text](image.png)
 
 ## Arquitectura de Autenticación
 
@@ -212,6 +294,7 @@ flutterfire configure
    - **Dominios autorizados**: Agrega dominios donde se alojará tu app web
    - **Plantillas de email**: Personaliza emails de verificación/restablecimiento
    - **Configuración de usuario**: Define reglas de registro
+  # Autenticador Sencillo (Flutter + Firebase)
 
 ### Paso 4: Verificar Integración
 
@@ -219,36 +302,22 @@ flutterfire configure
 
 ```dart
 class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform {
     // Lógica para detectar plataforma actual
   }
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'tu-api-key-android',
-    appId: 'tu-app-id-android',
-    messagingSenderId: 'tu-sender-id',
-    projectId: 'tu-project-id',
-    storageBucket: 'tu-storage-bucket',
-  );
-  
   // Configuraciones similares para iOS, Web, etc.
-}
 ```
 
 #### Inicialización en main.dart
-
 ```dart
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  runApp(const AuthenticadorSencillo());
 }
 ```
 
 ### Configuración Manual (Alternativa)
-
 Si prefieres configurar manualmente:
 
 1. **Obtener Credenciales**
@@ -267,15 +336,11 @@ Si prefieres configurar manualmente:
 ```dart
 // En register_screen.dart
 Future<void> _register() async {
-  try {
     await _authService.registerWithEmailAndPassword(
       _emailController.text.trim(),
       _passwordController.text,
     );
     // Usuario registrado exitosamente
-  } catch (e) {
-    // Mostrar error al usuario
-  }
 }
 ```
 
@@ -286,16 +351,11 @@ Future<void> _register() async {
 Future<void> _signIn() async {
   try {
     await _authService.signInWithEmailAndPassword(
-      _emailController.text.trim(),
-      _passwordController.text,
     );
-    // Usuario autenticado exitosamente
   } catch (e) {
     // Mostrar error al usuario
   }
 }
-```
-
 ### 3. Inicio de Sesión con Google
 
 ```dart
@@ -314,22 +374,15 @@ Future<void> _signInWithGoogle() async {
 
 ```dart
 // En login_screen.dart
-Future<void> _signInWithGitHub() async {
   try {
     await _authService.signInWithGitHub();
     // Usuario autenticado exitosamente con GitHub
-  } catch (e) {
-    // Mostrar error al usuario
-  }
 }
 ```
-
 ### 5. Manejo de Estado de Sesión
-
 ```dart
 // En main.dart - AuthWrapper
 StreamBuilder<User?>(
-  stream: FirebaseAuth.instance.authStateChanges(),
   builder: (context, snapshot) {
     if (snapshot.hasData) {
       return const HomeScreen(); // Usuario logueado
@@ -340,25 +393,20 @@ StreamBuilder<User?>(
 )
 ```
 
-### 6. Cerrar Sesión
-
 ```dart
-// En home_screen.dart
 Future<void> _signOut() async {
   await _authService.signOut();
   // Automáticamente redirige a LoginScreen via StreamBuilder
-  // También cierra sesión de Google si el usuario se autenticó con Google
 }
 ```
 
 ## Validaciones Implementadas
 
 ### Validación de Email
-
 ```dart
 validator: (value) {
   if (value == null || value.isEmpty) {
-    return 'Por favor ingresa tu correo electrónico';
+    return 'Por favor ingresa un correo electrónico';
   }
   if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
     return 'Por favor ingresa un correo electrónico válido';
@@ -368,7 +416,6 @@ validator: (value) {
 ```
 
 ### Validación de Contraseña
-
 ```dart
 validator: (value) {
   if (value == null || value.isEmpty) {
@@ -382,7 +429,6 @@ validator: (value) {
 ```
 
 ### Confirmación de Contraseña
-
 ```dart
 validator: (value) {
   if (value == null || value.isEmpty) {
@@ -398,7 +444,6 @@ validator: (value) {
 ## Manejo de Errores
 
 ### Errores de Firebase Authentication
-
 El servicio de autenticación maneja todos los posibles errores de Firebase:
 
 ```dart
@@ -478,7 +523,7 @@ if (snapshot.hasData) {
 
 1. **Clonar el repositorio**
 ```bash
-git clone [url-del-repositorio]
+git clone https://github.com/davidmanueldev/login_sencillo_flutter_laboratorio
 cd login_sencillo
 ```
 
@@ -958,13 +1003,103 @@ ConfettiWidget(
 - Activación automática en eventos importantes
 - Opción de repetir manualmente para diversión
 
-## 🔐 Gestión de Variables de Entorno
+## 🔐 Seguridad y Configuración de Credenciales
 
-### Estructura de Archivos de Configuración
+### ✅ **Hardcoding Seguro en Aplicaciones Móviles**
 
-Este proyecto utiliza una **estructura segura** para el manejo de credenciales y configuraciones:
+A diferencia de aplicaciones de servidor, **es completamente seguro** tener las credenciales de Firebase hardcodeadas en aplicaciones móviles porque:
 
-#### 📁 Archivos de Entorno
+#### 1. **Firebase API Keys son Públicas por Diseño**
+```dart
+// firebase_options.dart - SEGURO de subir a GitHub
+static const FirebaseOptions android = FirebaseOptions(
+  apiKey: 'AIzaSyBWGEEl9oV5y9YHynKOv6nnlv76IHY8zIM',
+  appId: '1:932147555255:android:df2a2cc2988aa6e6ea9632',
+  // ... resto de configuración
+);
+```
+
+**¿Por qué es seguro?**
+- ✅ Las API keys de Firebase **NO son secretas**
+- ✅ Están diseñadas para ser **públicas** en aplicaciones cliente
+- ✅ La seguridad viene de **restricciones configuradas en Firebase Console**
+
+#### 2. **Google Web Client ID es Público**
+```html
+<!-- web/index.html - SEGURO de subir a GitHub -->
+<meta name="google-signin-client_id" content="932147555255-pkdb62prd7f7ejb4sfkmompgia7sn8r2.apps.googleusercontent.com">
+```
+
+**¿Por qué es seguro?**
+- ✅ Se envía al navegador del usuario (es **inherentemente público**)
+- ✅ Protegido por **restricciones de dominio** en Google Console
+- ✅ Solo funciona en dominios autorizados
+
+#### 3. **Protección por Restricciones de Plataforma**
+
+**Android:**
+- 🔒 **SHA-1 Fingerprint**: Solo tu app firmada puede usar las credenciales
+- 🔒 **Package Name**: Restringido a `com.example.login_sencillo`
+
+**iOS:**
+- 🔒 **Bundle ID**: Restringido a `com.example.loginSencillo`
+- 🔒 **Team ID**: Solo tu equipo de desarrollo
+
+**Web:**
+- 🔒 **Dominios autorizados**: Solo funciona en dominios configurados
+- 🔒 **Origins permitidos**: Restringido por CORS
+
+### ❌ **Lo que SÍ es Privado (y NO está en el código)**
+
+**GitHub OAuth Client Secret:**
+- 🚫 **NO está en el código** (solo en Firebase Console)
+- 🚫 **NO se debe hardcodear** jamás
+- 🚫 **Es una credencial de servidor** que permanece privada
+
+### 📊 **Comparación: Apps Móviles vs Servidor**
+
+| Tipo de App | API Keys | Client Secrets | Configuración |
+|-------------|----------|----------------|---------------|
+| **Móvil/Web** | ✅ **Públicas** | ❌ **No existen** | Restricciones de plataforma |
+| **Servidor** | ❌ **Privadas** | ❌ **Muy privadas** | Variables de entorno |
+
+### 🎯 **Principio Fundamental**
+
+> **En aplicaciones móviles, la seguridad NO viene del ocultamiento de las API keys, sino de las RESTRICCIONES configuradas en los servicios de Google/Firebase.**
+
+### 📚 **Referencias Oficiales**
+
+- [Firebase: API Keys in Mobile Apps](https://firebase.google.com/docs/projects/api-keys)
+  - *"Unlike how API keys are typically used, API keys for Firebase services are not used to control access to backend resources"*
+- [Google Identity: OAuth 2.0 for Mobile](https://developers.google.com/identity/protocols/oauth2/native-app)
+  - *"The client identifier is not a secret; it is included in the source code of applications"*
+
+## 🚀 Deployment y Producción
+
+### Pasos para Deployment
+
+1. **Configurar Firebase Hosting** (para versión web)
+2. **Generar APK/Bundle** (para Android)
+3. **Build iOS** (para App Store)
+4. **Configurar dominios** en Firebase Console
+5. **Actualizar restricciones** de APIs
+
+### Comandos de Build
+
+```bash
+# Build para web
+flutter build web
+
+# Build para Android
+flutter build apk --release
+
+# Build para iOS
+flutter build ios --release
+```
+
+---
+
+**📱 ¡Tu aplicación de autenticación está lista para producción!**
 
 ```
 📂 proyecto/
@@ -1003,7 +1138,7 @@ GITHUB_CLIENT_ID=abc123def456...
 GITHUB_CLIENT_SECRET=xyz789uvw012...
 
 # Google Web Client ID (for HTML meta tag)
-GOOGLE_WEB_CLIENT_ID=932147555255-pkdb62prd7f7ejb4sfkmompgia7sn8r2.apps.googleusercontent.com
+GOOGLE_WEB_CLIENT_ID=your_real_google_web_client_id_here
 ```
 
 ### 🛡️ Protección en .gitignore
@@ -1015,22 +1150,40 @@ GOOGLE_WEB_CLIENT_ID=932147555255-pkdb62prd7f7ejb4sfkmompgia7sn8r2.apps.googleus
 .env.production
 ```
 
-### 📋 Proceso de Configuración para Nuevos Desarrolladores
+### � ¿Qué es Seguro Subir a GitHub Público?
+
+**Credenciales que SÍ son seguras de subir:**
+
+| Archivo/Credencial | ¿Seguro? | Razón |
+|-------------------|----------|-------|
+| `firebase_options.dart` | ✅ **SÍ** | Firebase API keys son **públicas por diseño** en apps móviles |
+| `google-services.json` | ✅ **SÍ** | Protegido por **SHA-1 fingerprint** y restricciones de paquete |
+| `web/index.html` (Client ID) | ✅ **SÍ** | Google Web Client ID es **público** (se envía al navegador) |
+
+**Credenciales que NO son seguras de subir:**
+
+| Archivo/Credencial | ¿Seguro? | Razón |
+|-------------------|----------|-------|
+| `.env` (con valores reales) | ❌ **NO** | Contiene credenciales **privadas** para desarrollo |
+| GitHub Client Secret | ❌ **NO** | Solo para configuración en Firebase Console |
+| Claves privadas (.pem, .key) | ❌ **NO** | Nunca exponer claves privadas |
+
+### 🛡️ ¿Por Qué Firebase API Keys Son Públicas?
+
+**Firebase fue diseñado para apps móviles** donde la seguridad NO depende de ocultar las API keys:
+
+1. **Restricciones por SHA-1**: Solo tu app firmada puede usar las credenciales
+2. **Restricciones por Bundle ID**: Solo tu package name puede autenticar
+3. **Restricciones por dominio**: Solo dominios autorizados en web
+4. **Reglas de Firestore**: La seguridad real está en las reglas del backend
+
+### 📋 Configuración Segura para Desarrollo
 
 1. **Clonar el repositorio**
 2. **Copiar plantilla**: `cp .env.example .env`
-3. **Completar credenciales** en `.env` con valores reales
-4. **Nunca commitear** el archivo `.env`
-
-### 🔍 Diferencia con Firebase API Keys
-
-**❓ ¿Por qué las Firebase API Keys están en `firebase_options.dart` pero otras credenciales en `.env`?**
-
-| Tipo de Credencial | Ubicación | Público | Razón |
-|-------------------|-----------|---------|--------|
-| **Firebase API Keys** | `firebase_options.dart` | ✅ Sí | Son **públicas por diseño** en apps móviles |
-| **OAuth Client Secrets** | `.env` (local) | ❌ No | Son **secretas** y solo para backend |
-| **Web Client IDs** | `.env` → `index.html` | ⚠️ Semi | Visibles en frontend, pero menos sensibles |
+3. **Completar credenciales reales** en `.env` (solo local)
+4. **Verificar .gitignore** antes de commits
+5. **Nunca commitear** el archivo `.env`
 
 ### 🔐 Buenas Prácticas de Seguridad
 
@@ -1048,5 +1201,3 @@ GOOGLE_WEB_CLIENT_ID=932147555255-pkdb62prd7f7ejb4sfkmompgia7sn8r2.apps.googleus
 3. **Limpiar historial** de Git si es necesario: `git filter-branch`
 4. **Notificar al equipo** sobre el incidente
 5. **Revisar logs** de acceso en los servicios afectados
-
-```
