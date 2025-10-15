@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../services/auth_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -14,6 +15,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final AuthService _authService = AuthService();
   late ConfettiController _confettiController;
   String _userEmail = '';
+  String? _userPhotoURL;
+  String? _userDisplayName;
+  String? _providerId;
 
   @override
   void initState() {
@@ -39,6 +43,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (user != null) {
       setState(() {
         _userEmail = user.email ?? 'Usuario';
+        _userPhotoURL = user.photoURL;
+        _userDisplayName = user.displayName;
+        // Obtener el proveedor principal
+        if (user.providerData.isNotEmpty) {
+          _providerId = user.providerData.first.providerId;
+        }
       });
     }
   }
@@ -87,24 +97,75 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Icono de bienvenida
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF90EE90).withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.check_circle_outline,
-                      size: 80,
-                      color: Color(0xFF32CD32),
+                  // Avatar del usuario
+                  Center(
+                    child: Stack(
+                      children: [
+                        // Avatar principal
+                        Container(
+                          width: 120,
+                          height: 120,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: const Color(0xFF32CD32),
+                              width: 4,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: _userPhotoURL != null
+                                ? Image.network(
+                                    _userPhotoURL!,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return _buildDefaultAvatar();
+                                    },
+                                  )
+                                : _buildDefaultAvatar(),
+                          ),
+                        ),
+                        // Badge del proveedor
+                        if (_providerId != null)
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: _getProviderColor(),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
+                              ),
+                              child: Icon(
+                                _getProviderIcon(),
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 32),
 
                   // Mensaje de bienvenida
                   Text(
-                    '¡Bienvenido!',
+                    _userDisplayName != null 
+                        ? '¡Hola, ${_userDisplayName!.split(' ').first}!'
+                        : '¡Bienvenido!',
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF32CD32),
@@ -122,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Email del usuario
+                  // Información del usuario
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -133,19 +194,42 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: 1,
                       ),
                     ),
-                    child: Row(
+                    child: Column(
                       children: [
-                        const Icon(
-                          Icons.person_outline,
-                          color: Color(0xFF32CD32),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _userEmail,
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(fontWeight: FontWeight.w500),
+                        if (_userDisplayName != null) ...[
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.badge_outlined,
+                                color: Color(0xFF32CD32),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _userDisplayName!,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: 12),
+                        ],
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.email_outlined,
+                              color: Color(0xFF32CD32),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _userEmail,
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -251,5 +335,48 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+
+  // Métodos auxiliares para el avatar
+  Widget _buildDefaultAvatar() {
+    return Container(
+      width: 120,
+      height: 120,
+      decoration: const BoxDecoration(
+        color: Color(0xFF90EE90),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        _userDisplayName != null ? Icons.person : Icons.account_circle,
+        size: 60,
+        color: const Color(0xFF32CD32),
+      ),
+    );
+  }
+
+  Color _getProviderColor() {
+    switch (_providerId) {
+      case 'google.com':
+        return const Color(0xFF4285F4); // Google Blue
+      case 'github.com':
+        return const Color(0xFF24292e); // GitHub Dark
+      case 'password':
+        return const Color(0xFF32CD32); // Verde de la app
+      default:
+        return const Color(0xFF32CD32);
+    }
+  }
+
+  IconData _getProviderIcon() {
+    switch (_providerId) {
+      case 'google.com':
+        return FontAwesomeIcons.google;
+      case 'github.com':
+        return FontAwesomeIcons.github;
+      case 'password':
+        return Icons.email; // Email/password
+      default:
+        return Icons.person;
+    }
   }
 }
